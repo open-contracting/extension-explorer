@@ -10,6 +10,7 @@ on:
       - completed
 jobs:
   deploy:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
     permissions:
       contents: write
     runs-on: ubuntu-latest
