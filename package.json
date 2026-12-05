@@ -1,0 +1,8 @@
+{
+  "name": "extension-explorer",
+  "packageManager": "pnpm@11.9.0",
+  "devDependencies": {
+    "pa11y-ci": "^5.0.0",
+    "puppeteer": "^25.17.0"
+  }
+}

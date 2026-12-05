@@ -1,0 +1,6 @@
+minimumReleaseAge: 10080
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  - chromium-bidi # Published from Chromium, without provenance
+allowBuilds:
+  puppeteer: false

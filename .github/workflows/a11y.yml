@@ -13,15 +13,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
+          cache: pnpm
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version-file: .python-version
           cache: pip
           cache-dependency-path: requirements*.txt
-      - run: npm install pa11y-ci
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm exec puppeteer browsers install chrome
       - run: pip install -r requirements.txt
       - run: pysassc extension_explorer/static/lib/scss/theme.scss > extension_explorer/static/css/theme.css
       - working-directory: extension_explorer
@@ -40,22 +43,22 @@ jobs:
           sleep 5
       - env:
           PA11Y_STRATEGY: ignore
-        run: npx pa11y-ci -c pa11y.default.js
+        run: pnpm exec pa11y-ci -c pa11y.default.js
       - env:
           PA11Y_STRATEGY: ignore
-        run: npx pa11y-ci -c pa11y.mobile.js
+        run: pnpm exec pa11y-ci -c pa11y.mobile.js
       - env:
           PA11Y_INCLUDE_WARNINGS: 1
           PA11Y_SUPPRESS_KNOWN_WARNINGS: 1
           PA11Y_STRATEGY: ignore
-        run: npx pa11y-ci -c pa11y.default.js
+        run: pnpm exec pa11y-ci -c pa11y.default.js
       - env:
           PA11Y_INCLUDE_WARNINGS: 1
           PA11Y_SUPPRESS_KNOWN_WARNINGS: 1
           PA11Y_STRATEGY: hideElements
-        run: npx pa11y-ci -c pa11y.default.js
+        run: pnpm exec pa11y-ci -c pa11y.default.js
       - env:
           PA11Y_INCLUDE_WARNINGS: 1
           PA11Y_SUPPRESS_KNOWN_WARNINGS: 1
           PA11Y_STRATEGY: ignore
-        run: npx pa11y-ci -c pa11y.mobile.js
+        run: pnpm exec pa11y-ci -c pa11y.mobile.js
