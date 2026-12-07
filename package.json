@@ -1,5 +1,6 @@
 {
   "name": "extension-explorer",
+  "private": true,
   "packageManager": "pnpm@11.9.0",
   "devDependencies": {
     "pa11y-ci": "^5.0.0",
