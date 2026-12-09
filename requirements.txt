@@ -18,7 +18,7 @@ blinker==1.9.0
     # via flask
 cattrs==23.2.3
     # via requests-cache
-certifi==2024.7.4
+certifi==2026.11.20
     # via requests
 charset-normalizer==3.1.0
     # via requests
@@ -151,11 +151,11 @@ text-unidecode==1.3
     # via python-slugify
 url-normalize==1.4.3
     # via requests-cache
-urllib3==2.7.0
+urllib3==2.8.0
     # via
     #   requests
     #   requests-cache
-werkzeug==3.1.6
+werkzeug==3.1.9
     # via
     #   -r requirements.in
     #   flask

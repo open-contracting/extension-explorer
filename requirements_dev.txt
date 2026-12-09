@@ -24,7 +24,7 @@ cattrs==23.2.3
     # via
     #   -r requirements.txt
     #   requests-cache
-certifi==2024.7.4
+certifi==2026.11.20
     # via
     #   -r requirements.txt
     #   requests
@@ -225,12 +225,12 @@ url-normalize==1.4.3
     # via
     #   -r requirements.txt
     #   requests-cache
-urllib3==2.7.0
+urllib3==2.8.0
     # via
     #   -r requirements.txt
     #   requests
     #   requests-cache
-werkzeug==3.1.6
+werkzeug==3.1.9
     # via
     #   -r requirements.txt
     #   flask
