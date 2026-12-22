@@ -1,9 +1,13 @@
+import json
 from pathlib import Path
 
+import pytest
 from flask import url_for
 from flask_frozen import Freezer
 
+from extension_explorer.util import get_extensions
 from extension_explorer.views import app
+from freeze import freezer
 
 EMPTY_EXTENSIONS_JSON = str(Path(__file__).resolve().parent / "fixtures" / "empty.json")
 
@@ -173,3 +177,88 @@ def test_frozen_translation(tmp_path):
 
     assert "Página principal" in content
     assert ">Home<" not in content
+
+
+@pytest.fixture
+def release_series_index(monkeypatch, tmp_path):
+    versions = {}
+    for version in ("master", "v4.5.10", "v4.5.2", "v4.5.99-rc.1", "v4.6.1", "v0.0.0"):
+        versions[version] = {
+            "id": "example",
+            "version": version,
+            "date": "",
+            "download_url": "https://example.invalid/releases",
+            "publisher": {"name": "Example", "url": "https://example.invalid/"},
+            "metadata": {},
+            "schemas": {"release-schema.json": {"en": {}, "es": {}}},
+            "codelists": {},
+            "readme": {"en": f"# Example\n\nRelease {version}.", "es": f"# Ejemplo\n\nVersión {version}."},
+        }
+    index = tmp_path / "releases.json"
+    index.write_text(
+        json.dumps(
+            {
+                "example": {
+                    "id": "example",
+                    "core": False,
+                    "name": {"en": "Example", "es": "Ejemplo"},
+                    "description": {"en": "", "es": ""},
+                    "latest_version": "master",
+                    "versions": versions,
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("EXTENSION_EXPLORER_DATA_FILENAME", str(index))
+    get_extensions.cache_clear()
+    yield
+    get_extensions.cache_clear()
+
+
+@pytest.mark.usefixtures("release_series_index")
+@pytest.mark.parametrize(
+    ("lang", "minor", "version"),
+    [("en", "v4.5", "v4.5.10"), ("es", "v4.5", "v4.5.10"), ("en", "v4.6", "v4.6.1"), ("en", "v0.0", "v0.0.0")],
+)
+def test_extension_release_series(client, lang, minor, version):
+    response = client.get(f"/{lang}/extensions/example/latest/{minor}/")
+    target = f"/{lang}/extensions/example/{version}/"
+
+    assert response.status_code == 200
+    assert f'<link rel="canonical" href="{target}">'.encode() in response.data
+    assert client.get(target).status_code == 200
+
+
+@pytest.mark.usefixtures("release_series_index")
+@pytest.mark.parametrize(
+    ("lang", "identifier", "minor"),
+    [("en", "example", "v5.0"), ("en", "example", "master"), ("en", "absent", "v4.5"), ("fr", "example", "v4.5")],
+)
+def test_extension_release_series_404(client, lang, identifier, minor):
+    assert client.get(f"/{lang}/extensions/{identifier}/latest/{minor}/").status_code == 404
+
+
+@pytest.mark.usefixtures("release_series_index")
+def test_frozen_extension_release_series(monkeypatch, tmp_path):
+    destination = tmp_path / "site"
+    monkeypatch.setitem(app.config, "FREEZER_DESTINATION", str(destination))
+    pairs = {
+        (f"/{lang}/extensions/example/latest/{minor}/", f"/{lang}/extensions/example/{version}/")
+        for lang in ("en", "es")
+        for minor, version in (("v4.5", "v4.5.10"), ("v4.6", "v4.6.1"), ("v0.0", "v0.0.0"))
+    }
+    aliases = {alias for alias, _ in pairs}
+    assert aliases <= set(freezer.all_urls())
+
+    remaining = {url for pair in pairs for url in pair}
+    for page in freezer.freeze_yield():
+        remaining.discard(page.url)
+        if not remaining:
+            break
+    assert not remaining
+
+    for alias, target in pairs:
+        redirect = destination / alias.strip("/") / "index.html"
+        assert f'<link rel="canonical" href="{target}">' in redirect.read_text(encoding="utf-8")
+        assert (destination / target.strip("/") / "index.html").is_file()

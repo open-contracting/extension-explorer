@@ -12,6 +12,7 @@ from extension_explorer.util import (
     get_codelist_tables,
     get_extension_explorer_data_filename,
     get_extensions,
+    get_latest_patch_versions,
     get_present_and_historical_versions,
     get_schema_tables,
     highlight_json,
@@ -142,6 +143,22 @@ def extension(lang, identifier):
 
     title = gettext("%(name)s — OCDS Extension Explorer", name=extension["name"][lang])
     url = url_for("extension_documentation", lang=lang, identifier=identifier, version=extension["latest_version"])
+
+    return render_template("redirect.html", title=title, redirect=url, lang=lang)
+
+
+@app.route("/<lang>/extensions/<identifier>/latest/<minor>/")
+def extension_release_series(lang, identifier, minor):
+    if lang not in LANGS:
+        abort(404)
+
+    extension = get_extension(identifier)
+    version = get_latest_patch_versions(extension).get(minor)
+    if version is None:
+        abort(404)
+
+    title = gettext("%(name)s — OCDS Extension Explorer", name=extension["name"][lang])
+    url = url_for("extension_documentation", lang=lang, identifier=identifier, version=version)
 
     return render_template("redirect.html", title=title, redirect=url, lang=lang)
 
