@@ -1,5 +1,12 @@
 # Extension Explorer
 
+## Stable links to minor versions
+
+To link to the latest published patch of an extension within a minor version, use
+`/en/extensions/<identifier>/latest/v<major>.<minor>/`. For example, a link for
+`v4.5` can move from `v4.5.2` to `v4.5.10`, but never to a pre-release, development
+branch, or the `v4.6` series. Use `/es/` for the Spanish documentation.
+
 ## Development
 
 ### Get extensions data

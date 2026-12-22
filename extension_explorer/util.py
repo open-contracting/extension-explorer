@@ -103,6 +103,16 @@ def set_tags(extensions):
     return groups["profile"], groups["topic"], publishers
 
 
+def get_latest_patch_versions(extension):
+    """Map each minor release series to its highest stable patch tag."""
+    patches = {}
+    for version in extension["versions"]:
+        if match := re.fullmatch(r"(v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))\.(0|[1-9][0-9]*)", version):
+            minor, patch = match.groups()
+            patches[minor] = max(patches.get(minor, -1), int(patch))
+    return {minor: f"{minor}.{patch}" for minor, patch in patches.items()}
+
+
 def get_present_and_historical_versions(extension):
     """Return the present and historical versions, with release dates, in reverse chronological order."""
     latest_version = extension["latest_version"]
